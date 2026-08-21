@@ -23,7 +23,6 @@ if ! command -v xcodebuild >/dev/null 2>&1; then
 fi
 
 rm -rf "$BUILD_DIR"
-mkdir -p "$PRODUCT_DIR"
 
 echo "Building unsigned iOS application…"
 xcodebuild \
@@ -36,7 +35,7 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
-  clean build
+  build
 
 if [[ ! -d "$APP_PATH" ]]; then
   echo "Build completed but app was not found at: $APP_PATH" >&2
@@ -58,5 +57,3 @@ echo
 echo "Created unsigned IPA:"
 echo "$IPA_PATH"
 /usr/bin/shasum -a 256 "$IPA_PATH"
-
-
