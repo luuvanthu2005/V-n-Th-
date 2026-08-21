@@ -1,0 +1,41 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build KeySecurityLab
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v6
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned IPA
+        shell: zsh {0}
+        run: zsh build-unsigned-ipa.sh
+
+      - name: Validate IPA archive
+        shell: zsh {0}
+        run: |
+          test -f KeySecurityLab-unsigned.ipa
+          unzip -t KeySecurityLab-unsigned.ipa
+          shasum -a 256 KeySecurityLab-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeySecurityLab-unsigned-ipa
+          path: KeySecurityLab-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
